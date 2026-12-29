@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImagePainter
 import coil.compose.SubcomposeAsyncImage
+import coil.compose.SubcomposeAsyncImageContent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -525,8 +526,8 @@ private fun TarotCardArtwork(drawn: DrawnCard, modifier: Modifier = Modifier) {
             .border(1.dp, Gold, RoundedCornerShape(8.dp))
             .graphicsLayer { rotationZ = if (drawn.isReversed) 180f else 0f },
         contentScale = ContentScale.Crop,
-    ) { state ->
-        if (state is AsyncImagePainter.State.Success) {
+    ) {
+        if (painter.state is AsyncImagePainter.State.Success) {
             SubcomposeAsyncImageContent()
         } else {
             TarotCardPlaceholder(drawn.card)

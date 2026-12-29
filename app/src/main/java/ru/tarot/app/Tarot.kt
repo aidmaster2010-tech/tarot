@@ -4,7 +4,13 @@ data class TarotCard(
     val name: String,
     val upright: String,
     val reversed: String,
-)
+) {
+    val number: Int
+        get() = TarotDeck.majorArcana.indexOf(this)
+
+    val imageUrl: String
+        get() = "https://commons.wikimedia.org/wiki/Special:FilePath/${TarotDeck.imageFileNames[number]}"
+}
 
 data class DrawnCard(
     val card: TarotCard,
@@ -16,7 +22,32 @@ data class DrawnCard(
 }
 
 object TarotDeck {
-    val positions = listOf("Прошлое", "Настоящее", "Возможное направление")
+    val positions = listOf("Прошлое", "Настоящее", "Будущее")
+
+    val imageFileNames = listOf(
+        "RWS_Tarot_00_Fool.jpg",
+        "RWS_Tarot_01_Magician.jpg",
+        "RWS_Tarot_02_High_Priestess.jpg",
+        "RWS_Tarot_03_Empress.jpg",
+        "RWS_Tarot_04_Emperor.jpg",
+        "RWS_Tarot_05_Hierophant.jpg",
+        "RWS_Tarot_06_Lovers.jpg",
+        "RWS_Tarot_07_Chariot.jpg",
+        "RWS_Tarot_08_Strength.jpg",
+        "RWS_Tarot_09_Hermit.jpg",
+        "RWS_Tarot_10_Wheel_of_Fortune.jpg",
+        "RWS_Tarot_11_Justice.jpg",
+        "RWS_Tarot_12_Hanged_Man.jpg",
+        "RWS_Tarot_13_Death.jpg",
+        "RWS_Tarot_14_Temperance.jpg",
+        "RWS_Tarot_15_Devil.jpg",
+        "RWS_Tarot_16_Tower.jpg",
+        "RWS_Tarot_17_Star.jpg",
+        "RWS_Tarot_18_Moon.jpg",
+        "RWS_Tarot_19_Sun.jpg",
+        "RWS_Tarot_20_Judgement.jpg",
+        "RWS_Tarot_21_World.jpg",
+    )
 
     val majorArcana = listOf(
         TarotCard("Шут", "новый путь, спонтанность, открытость", "безрассудство, неготовность, страх перемен"),
@@ -43,4 +74,19 @@ object TarotDeck {
         TarotCard("Мир", "завершение, целостность, заслуженный результат", "незакрытый этап, задержка, недостающий шаг"),
     )
 
+}
+
+object OfflineTarotInterpreter {
+    fun interpret(question: String, cards: List<DrawnCard>): String {
+        require(question.isNotBlank()) { "Для трактовки нужен вопрос." }
+        require(cards.size == TarotDeck.positions.size) { "Для трактовки выбери три карты." }
+
+        val opening = "В вопросе «${question.trim()}» расклад предлагает посмотреть на ситуацию с разных сторон."
+        val cardReadings = cards.joinToString("; ") { drawn ->
+            "в позиции «${drawn.position}» карта «${drawn.card.name}» " +
+                "в ${if (drawn.isReversed) "перевёрнутом" else "прямом"} положении — ${drawn.meaning}"
+        }
+        val closing = "Сопоставь эти подсказки со своим опытом и выбери один небольшой практический шаг."
+        return "$opening $cardReadings. $closing"
+    }
 }

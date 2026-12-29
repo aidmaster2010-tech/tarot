@@ -51,8 +51,8 @@ object LocalAiClient {
         val connection = URL("$baseUrl/chat/completions").openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "POST"
-            connection.connectTimeout = 10_000
-            connection.readTimeout = 120_000
+            connection.connectTimeout = 4_500
+            connection.readTimeout = 4_500
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
